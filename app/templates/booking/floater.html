@@ -1,0 +1,356 @@
+{% extends "base.html" %}
+
+{% block title %}Book Floater Seat - Wissen Seating{% endblock %}
+
+{% block content %}
+<div class="booking-container">
+    <div class="booking-header">
+        <h1>Book Floater Seat</h1>
+        <p class="subtitle">Available after 3:00 PM for the next day</p>
+    </div>
+
+    <div class="booking-content">
+        <div class="booking-info-panel">
+            <h2>Booking Information</h2>
+            <div class="info-list">
+                <div class="info-item alert-info">
+                    <i class="fas fa-info-circle"></i>
+                    <div>
+                        <p class="info-label">Available Time</p>
+                        <p class="info-value">After 3:00 PM (Today)</p>
+                        <p class="info-help" id="time-until">Time remaining...</p>
+                    </div>
+                </div>
+                <div class="info-item">
+                    <i class="fas fa-calendar-alt"></i>
+                    <div>
+                        <p class="info-label">Booking Window</p>
+                        <p class="info-value">Next Day Only</p>
+                    </div>
+                </div>
+                <div class="info-item">
+                    <i class="fas fa-chair"></i>
+                    <div>
+                        <p class="info-label">Available Seats</p>
+                        <p class="info-value">Up to 10 per day</p>
+                    </div>
+                </div>
+                <div class="info-item">
+                    <i class="fas fa-users"></i>
+                    <div>
+                        <p class="info-label">Purpose</p>
+                        <p class="info-value">For off-schedule visits</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="booking-form-panel">
+            <form method="POST" class="booking-form" id="floater-form">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"/>
+                <div class="form-group">
+                    <label for="booking_date">Booking Date:</label>
+                    <input type="date" id="booking_date" name="booking_date" required>
+                    <p class="form-help">Tomorrow onwards (after 3:00 PM)</p>
+                </div>
+
+                <div class="availability-check" id="availability-check">
+                    <p class="loading"><i class="fas fa-spinner fa-spin"></i> Checking availability...</p>
+                </div>
+
+                <div class="eligibility-check">
+                    <div class="check-item" id="time-check">
+                        <i class="fas fa-clock"></i>
+                        <p>Booking available after 3:00 PM</p>
+                    </div>
+                    <div class="check-item" id="date-check">
+                        <i class="fas fa-calendar"></i>
+                        <p>Can book for tomorrow onwards</p>
+                    </div>
+                </div>
+
+                <button type="submit" class="btn btn-primary btn-lg" id="submit-btn" disabled>
+                    <i class="fas fa-check"></i> Book Floater Seat
+                </button>
+                <a href="{{ url_for('dashboard.index') }}" class="btn btn-outline">
+                    <i class="fas fa-arrow-left"></i> Cancel
+                </a>
+            </form>
+        </div>
+    </div>
+</div>
+
+<style>
+    .booking-container {
+        max-width: 1000px;
+        margin: 0 auto;
+        padding: 30px 20px;
+    }
+
+    .booking-header {
+        margin-bottom: 40px;
+        border-bottom: 2px solid #e9ecef;
+        padding-bottom: 20px;
+    }
+
+    .booking-header h1 {
+        margin: 0 0 10px 0;
+        color: #333;
+    }
+
+    .booking-header .subtitle {
+        color: #666;
+        margin: 0;
+    }
+
+    .booking-content {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 30px;
+    }
+
+    @media (max-width: 768px) {
+        .booking-content {
+            grid-template-columns: 1fr;
+        }
+    }
+
+    .booking-info-panel {
+        background: white;
+        border-radius: 10px;
+        padding: 25px;
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+        height: fit-content;
+    }
+
+    .booking-info-panel h2 {
+        margin: 0 0 20px 0;
+        color: #333;
+    }
+
+    .info-list {
+        display: flex;
+        flex-direction: column;
+        gap: 15px;
+    }
+
+    .info-item {
+        padding: 15px;
+        border-radius: 8px;
+        border-left: 4px solid #e9ecef;
+        display: flex;
+        gap: 15px;
+        align-items: flex-start;
+    }
+
+    .info-item.alert-info {
+        background: #e3f2fd;
+        border-left-color: #1976d2;
+    }
+
+    .info-item i {
+        font-size: 1.5rem;
+        color: #007bff;
+        flex-shrink: 0;
+        margin-top: 3px;
+    }
+
+    .info-item.alert-info i {
+        color: #1976d2;
+    }
+
+    .info-label {
+        margin: 0 0 5px 0;
+        color: #666;
+        font-size: 0.9rem;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+    }
+
+    .info-value {
+        margin: 0;
+        color: #333;
+        font-weight: 600;
+        font-size: 1rem;
+    }
+
+    .info-help {
+        margin: 8px 0 0 0 !important;
+        font-size: 0.85rem;
+        color: #0056b3;
+    }
+
+    .booking-form-panel {
+        background: white;
+        border-radius: 10px;
+        padding: 25px;
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+    }
+
+    .booking-form {
+        display: flex;
+        flex-direction: column;
+        gap: 25px;
+    }
+
+    .form-group {
+        display: flex;
+        flex-direction: column;
+    }
+
+    .form-group label {
+        margin-bottom: 10px;
+        color: #333;
+        font-weight: 600;
+    }
+
+    .form-group input[type="date"] {
+        padding: 12px;
+        border: 2px solid #e9ecef;
+        border-radius: 5px;
+        font-size: 1rem;
+        transition: all 0.3s ease;
+    }
+
+    .form-group input[type="date"]:focus {
+        outline: none;
+        border-color: #007bff;
+        box-shadow: 0 0 0 3px rgba(0, 123, 255, 0.1);
+    }
+
+    .form-help {
+        margin: 8px 0 0 0;
+        font-size: 0.85rem;
+        color: #666;
+    }
+
+    .availability-check {
+        background: #f8f9fa;
+        padding: 20px;
+        border-radius: 8px;
+        text-align: center;
+        min-height: 60px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+
+    .availability-check.available {
+        background: #d4edda;
+        color: #155724;
+    }
+
+    .availability-check.unavailable {
+        background: #f8d7da;
+        color: #721c24;
+    }
+
+    .loading {
+        margin: 0;
+        color: #666;
+    }
+
+    .eligibility-check {
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+    }
+
+    .check-item {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        padding: 10px;
+        background: #f8f9fa;
+        border-radius: 5px;
+        font-size: 0.95rem;
+    }
+
+    .check-item i {
+        color: #999;
+    }
+
+    .check-item p {
+        margin: 0;
+        color: #666;
+    }
+
+    .check-item.active i {
+        color: #28a745;
+    }
+
+    .check-item.active p {
+        color: #333;
+    }
+
+    .btn-lg {
+        padding: 15px 30px;
+        font-size: 1rem;
+        font-weight: 600;
+    }
+</style>
+
+<script>
+    const bookingDateInput = document.getElementById('booking_date');
+    const availabilityCheck = document.getElementById('availability-check');
+    const submitBtn = document.getElementById('submit-btn');
+    const timeCheck = document.getElementById('time-check');
+    const dateCheck = document.getElementById('date-check');
+    const timeUntil = document.getElementById('time-until');
+
+    function setMinDate() {
+        const now = new Date();
+        const tomorrow = new Date(now);
+        tomorrow.setDate(tomorrow.getDate() + 1);
+        bookingDateInput.min = tomorrow.toISOString().split('T')[0];
+        bookingDateInput.value = tomorrow.toISOString().split('T')[0];
+    }
+
+    function checkEligibility() {
+        fetch('/api/check-floater-eligibility')
+            .then(response => response.json())
+            .then(data => {
+                if (data.can_book) {
+                    timeCheck.classList.add('active');
+                    submitBtn.disabled = false;
+                } else {
+                    timeCheck.classList.remove('active');
+                    if (data.next_eligible_time) {
+                        const time = new Date(data.next_eligible_time);
+                        timeUntil.textContent = `Available at ${time.toLocaleTimeString()}`;
+                    }
+                    setTimeout(checkEligibility, 60000); // Check again in 1 minute
+                }
+            });
+    }
+
+    function checkAvailability() {
+        const date = bookingDateInput.value;
+        if (!date) return;
+
+        fetch(`/api/availability/${date}`)
+            .then(response => response.json())
+            .then(data => {
+                const available = data.floater_available > 0;
+                availabilityCheck.textContent = available ? 
+                    `✓ ${data.floater_available} floater seat(s) available` :
+                    '✗ No floater seats available';
+                
+                if (available) {
+                    availabilityCheck.className = 'availability-check available';
+                    submitBtn.disabled = false;
+                } else {
+                    availabilityCheck.className = 'availability-check unavailable';
+                    submitBtn.disabled = true;
+                }
+            });
+    }
+
+    setMinDate();
+    checkEligibility();
+    bookingDateInput.addEventListener('change', checkAvailability);
+
+    // Check availability every 30 seconds
+    setInterval(checkAvailability, 30000);
+</script>
+{% endblock %}

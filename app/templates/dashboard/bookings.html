@@ -1,0 +1,263 @@
+{% extends "base.html" %}
+
+{% block title %}My Bookings - Wissen Seating{% endblock %}
+
+{% block content %}
+<div class="bookings-container">
+    <div class="bookings-header">
+        <h1>My Bookings</h1>
+        <form method="GET" class="bookings-filter">
+            <input type="date" name="start_date" value="{{ start_date }}" placeholder="From">
+            <input type="date" name="end_date" value="{{ end_date }}" placeholder="To">
+            <button type="submit" class="btn btn-primary">Filter</button>
+        </form>
+    </div>
+
+    {% if bookings %}
+    <div class="bookings-list">
+        {% for booking in bookings %}
+        <div class="booking-card">
+            <div class="booking-card-header">
+                <div class="booking-date-display">
+                    <p class="booking-date">{{ booking.booking_date.strftime('%d %b %Y') }}</p>
+                    <p class="booking-day">{{ booking.booking_date.strftime('%A') }}</p>
+                </div>
+                <div class="booking-details">
+                    <p class="booking-seat">
+                        <i class="fas fa-chair"></i> 
+                        Seat {{ booking.seat_number }}
+                    </p>
+                    <p class="booking-type">
+                        {% if booking.seat_type == 'reserved' %}
+                            <span class="badge badge-reserved">Reserved Seat</span>
+                        {% else %}
+                            <span class="badge badge-floater">Floater Seat</span>
+                        {% endif %}
+                    </p>
+                </div>
+                <div class="booking-status">
+                    <span class="badge badge-{{ booking.status }}">
+                        <i class="fas fa-check-circle"></i>
+                        {{ booking.status|upper }}
+                    </span>
+                </div>
+            </div>
+            <div class="booking-card-footer">
+                <p class="booking-timestamp">Booked on {{ booking.created_at.strftime('%d %b %Y, %H:%M') }}</p>
+                {% if booking.status == 'confirmed' %}
+                <form method="POST" action="{{ url_for('booking.cancel', booking_id=booking.id) }}" class="booking-action" onsubmit="return confirm('Are you sure you want to cancel this booking?');">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"/>
+                    <button type="submit" class="btn btn-danger btn-sm">
+                        <i class="fas fa-trash"></i> Cancel
+                    </button>
+                </form>
+                {% endif %}
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+    {% else %}
+    <div class="empty-state">
+        <i class="fas fa-inbox"></i>
+        <h2>No Bookings Found</h2>
+        <p>You haven't made any bookings for the selected period.</p>
+        <a href="{{ url_for('booking.book_reserved') }}" class="btn btn-primary">
+            <i class="fas fa-plus"></i> Book Now
+        </a>
+    </div>
+    {% endif %}
+</div>
+
+<style>
+    .bookings-container {
+        max-width: 900px;
+        margin: 0 auto;
+        padding: 30px 20px;
+    }
+
+    .bookings-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 30px;
+        gap: 20px;
+        flex-wrap: wrap;
+    }
+
+    .bookings-header h1 {
+        margin: 0;
+        color: #333;
+    }
+
+    .bookings-filter {
+        display: flex;
+        gap: 10px;
+        flex-wrap: wrap;
+    }
+
+    .bookings-filter input {
+        padding: 10px 15px;
+        border: 1px solid #ddd;
+        border-radius: 5px;
+        font-size: 0.95rem;
+    }
+
+    .bookings-list {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(350px, 1fr));
+        gap: 20px;
+    }
+
+    .booking-card {
+        background: white;
+        border-radius: 10px;
+        padding: 20px;
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+        transition: all 0.3s ease;
+        display: flex;
+        flex-direction: column;
+    }
+
+    .booking-card:hover {
+        box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+        transform: translateY(-3px);
+    }
+
+    .booking-card-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-start;
+        gap: 15px;
+        margin-bottom: 15px;
+    }
+
+    .booking-date-display {
+        text-align: center;
+        padding: 15px;
+        background: #f0f4ff;
+        border-radius: 8px;
+        min-width: 100px;
+    }
+
+    .booking-date {
+        margin: 0;
+        font-weight: 700;
+        font-size: 1rem;
+        color: #333;
+    }
+
+    .booking-day {
+        margin: 5px 0 0 0;
+        color: #666;
+        font-size: 0.85rem;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+    }
+
+    .booking-details {
+        flex: 1;
+    }
+
+    .booking-details p {
+        margin: 8px 0;
+        font-size: 0.95rem;
+    }
+
+    .booking-seat {
+        color: #333;
+        font-weight: 600;
+    }
+
+    .booking-seat i {
+        margin-right: 8px;
+        color: #007bff;
+    }
+
+    .booking-type {
+        margin: 10px 0 0 0 !important;
+    }
+
+    .booking-status {
+        text-align: right;
+    }
+
+    .booking-card-footer {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding-top: 15px;
+        border-top: 1px solid #e9ecef;
+        margin-top: auto;
+    }
+
+    .booking-timestamp {
+        margin: 0;
+        font-size: 0.8rem;
+        color: #999;
+    }
+
+    .booking-action form {
+        margin: 0;
+    }
+
+    .btn-sm {
+        padding: 8px 12px;
+        font-size: 0.85rem;
+    }
+
+    .badge {
+        display: inline-block;
+        padding: 6px 12px;
+        border-radius: 20px;
+        font-size: 0.8rem;
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+    }
+
+    .badge-reserved {
+        background: #e7e6ff;
+        color: #5550ff;
+    }
+
+    .badge-floater {
+        background: #ffe7d8;
+        color: #ff6b35;
+    }
+
+    .badge-confirmed {
+        background: #d4edda;
+        color: #155724;
+    }
+
+    .badge-cancelled {
+        background: #f8d7da;
+        color: #721c24;
+    }
+
+    .empty-state {
+        text-align: center;
+        padding: 60px 20px;
+        background: white;
+        border-radius: 10px;
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+    }
+
+    .empty-state i {
+        font-size: 4rem;
+        color: #ccc;
+        display: block;
+        margin-bottom: 20px;
+    }
+
+    .empty-state h2 {
+        margin: 0 0 10px 0;
+        color: #333;
+    }
+
+    .empty-state p {
+        color: #666;
+        margin: 0 0 20px 0;
+    }
+</style>
+{% endblock %}

@@ -1,0 +1,117 @@
+{% extends "base.html" %}
+
+{% block title %}Register - Wissen Seating{% endblock %}
+
+{% block content %}
+<div class="auth-container">
+    <div class="auth-box">
+        <div class="auth-header">
+            <i class="fas fa-user-plus"></i>
+            <h1>Register</h1>
+            <p>Create your seating account</p>
+        </div>
+
+        <form method="POST" class="auth-form">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"/>
+            <div class="form-group">
+                <label for="emp_id">Employee ID:</label>
+                <input type="text" id="emp_id" name="emp_id" required placeholder="e.g., EMP001">
+                <i class="fas fa-id-card form-icon"></i>
+            </div>
+
+            <div class="form-group">
+                <label for="email">Email:</label>
+                <input type="email" id="email" name="email" required placeholder="your.email@wissen.com">
+                <i class="fas fa-envelope form-icon"></i>
+            </div>
+
+            <div class="form-group">
+                <label for="name">Full Name:</label>
+                <input type="text" id="name" name="name" required placeholder="John Doe">
+                <i class="fas fa-user form-icon"></i>
+            </div>
+
+            <div class="form-group">
+                <label for="squad_id">Squad:</label>
+                <select id="squad_id" name="squad_id" required>
+                    <option value="">Select your squad</option>
+                    {% for squad in squads %}
+                        <option value="{{ squad.id }}">{{ squad.name }} (Batch {{ squad.batch.name }})</option>
+                    {% endfor %}
+                </select>
+                <i class="fas fa-users form-icon"></i>
+            </div>
+
+            <div class="form-group">
+                <label for="password">Password:</label>
+                <input type="password" id="password" name="password" required placeholder="Enter password">
+                <i class="fas fa-lock form-icon"></i>
+            </div>
+
+            <div class="form-group">
+                <label for="password_confirm">Confirm Password:</label>
+                <input type="password" id="password_confirm" name="password_confirm" required placeholder="Confirm password">
+                <i class="fas fa-lock form-icon"></i>
+            </div>
+
+            <button type="submit" class="btn btn-primary btn-block">
+                <i class="fas fa-user-plus"></i> Create Account
+            </button>
+        </form>
+
+        <div class="auth-footer">
+            <p>Already have an account? <a href="{{ url_for('auth.login') }}">Login here</a></p>
+        </div>
+    </div>
+</div>
+
+<style>
+    .auth-container {
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        min-height: calc(100vh - 200px);
+        padding: 20px;
+    }
+
+    .auth-box {
+        background: white;
+        padding: 40px;
+        border-radius: 10px;
+        box-shadow: 0 10px 40px rgba(0, 0, 0, 0.1);
+        width: 100%;
+        max-width: 450px;
+    }
+
+    .auth-header {
+        text-align: center;
+        margin-bottom: 30px;
+    }
+
+    .auth-header i {
+        font-size: 2.5rem;
+        color: #28a745;
+        margin-bottom: 10px;
+    }
+
+    .auth-header h1 {
+        margin: 10px 0 5px 0;
+        color: #333;
+    }
+
+    .auth-form select {
+        width: 100%;
+        padding: 12px;
+        border: 1px solid #ddd;
+        border-radius: 5px;
+        font-size: 1rem;
+        box-sizing: border-box;
+    }
+
+    .auth-form select:focus {
+        outline: none;
+        border-color: #28a745;
+        box-shadow: 0 0 0 3px rgba(40, 167, 69, 0.1);
+    }
+</style>
+{% endblock %}

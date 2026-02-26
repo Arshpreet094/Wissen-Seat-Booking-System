@@ -1,0 +1,300 @@
+{% extends "base.html" %}
+
+{% block title %}Book Reserved Seats - Wissen Seating{% endblock %}
+
+{% block content %}
+<div class="booking-container">
+    <div class="booking-header">
+        <h1>Book Reserved Seats</h1>
+        <p class="subtitle">Book for 2 weeks in advance (mandatory for full period)</p>
+    </div>
+
+    <div class="booking-content">
+        <div class="booking-info-panel">
+            <h2>Booking Information</h2>
+            <div class="info-list">
+                <div class="info-item">
+                    <i class="fas fa-calendar-check"></i>
+                    <div>
+                        <p class="info-label">Minimum Booking Date</p>
+                        <p class="info-value">{{ min_date.strftime('%d %b %Y') }}</p>
+                    </div>
+                </div>
+                <div class="info-item">
+                    <i class="fas fa-calendar-times"></i>
+                    <div>
+                        <p class="info-label">Maximum Booking Date</p>
+                        <p class="info-value">{{ max_date.strftime('%d %b %Y') }}</p>
+                    </div>
+                </div>
+                <div class="info-item">
+                    <i class="fas fa-chair"></i>
+                    <div>
+                        <p class="info-label">Available Seats</p>
+                        <p class="info-value">40 per day</p>
+                    </div>
+                </div>
+                <div class="info-item">
+                    <i class="fas fa-exclamation-circle"></i>
+                    <div>
+                        <p class="info-label">Important</p>
+                        <p class="info-value">Mandatory for full 2-week period</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="booking-form-panel">
+            <form method="POST" class="booking-form">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"/>
+                <div class="form-group">
+                    <label for="start_date">Start Date:</label>
+                    <input type="date" id="start_date" name="start_date" required 
+                           min="{{ min_date }}" 
+                           value="{{ min_date }}">
+                    <p class="form-help">Must be at least 2 weeks from today</p>
+                </div>
+
+                <div class="form-group">
+                    <label for="end_date">End Date:</label>
+                    <input type="date" id="end_date" name="end_date" required 
+                           min="{{ min_date }}" 
+                           value="{{ max_date }}">
+                    <p class="form-help">Select the last day of your booking period</p>
+                </div>
+
+                <div class="booking-preview">
+                    <h3>Booking Preview</h3>
+                    <div id="preview-days" class="preview-days">
+                        <!-- Will be populated by JavaScript -->
+                    </div>
+                    <p class="preview-info">You will book reserved seats for the days shown above</p>
+                </div>
+
+                <button type="submit" class="btn btn-primary btn-lg">
+                    <i class="fas fa-check"></i> Confirm Booking
+                </button>
+                <a href="{{ url_for('dashboard.index') }}" class="btn btn-outline">
+                    <i class="fas fa-arrow-left"></i> Cancel
+                </a>
+            </form>
+        </div>
+    </div>
+</div>
+
+<style>
+    .booking-container {
+        max-width: 1000px;
+        margin: 0 auto;
+        padding: 30px 20px;
+    }
+
+    .booking-header {
+        margin-bottom: 40px;
+        border-bottom: 2px solid #e9ecef;
+        padding-bottom: 20px;
+    }
+
+    .booking-header h1 {
+        margin: 0 0 10px 0;
+        color: #333;
+    }
+
+    .booking-header .subtitle {
+        color: #666;
+        margin: 0;
+    }
+
+    .booking-content {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 30px;
+    }
+
+    @media (max-width: 768px) {
+        .booking-content {
+            grid-template-columns: 1fr;
+        }
+    }
+
+    .booking-info-panel {
+        background: white;
+        border-radius: 10px;
+        padding: 25px;
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+        height: fit-content;
+    }
+
+    .booking-info-panel h2 {
+        margin: 0 0 20px 0;
+        color: #333;
+    }
+
+    .info-list {
+        display: flex;
+        flex-direction: column;
+        gap: 20px;
+    }
+
+    .info-item {
+        display: flex;
+        gap: 15px;
+        align-items: flex-start;
+    }
+
+    .info-item i {
+        font-size: 1.5rem;
+        color: #007bff;
+        flex-shrink: 0;
+        margin-top: 5px;
+    }
+
+    .info-label {
+        margin: 0 0 5px 0;
+        color: #666;
+        font-size: 0.9rem;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+    }
+
+    .info-value {
+        margin: 0;
+        color: #333;
+        font-weight: 600;
+        font-size: 1rem;
+    }
+
+    .booking-form-panel {
+        background: white;
+        border-radius: 10px;
+        padding: 25px;
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+    }
+
+    .booking-form {
+        display: flex;
+        flex-direction: column;
+        gap: 25px;
+    }
+
+    .form-group {
+        display: flex;
+        flex-direction: column;
+    }
+
+    .form-group label {
+        margin-bottom: 10px;
+        color: #333;
+        font-weight: 600;
+    }
+
+    .form-group input[type="date"] {
+        padding: 12px;
+        border: 2px solid #e9ecef;
+        border-radius: 5px;
+        font-size: 1rem;
+        transition: all 0.3s ease;
+    }
+
+    .form-group input[type="date"]:focus {
+        outline: none;
+        border-color: #007bff;
+        box-shadow: 0 0 0 3px rgba(0, 123, 255, 0.1);
+    }
+
+    .form-help {
+        margin: 8px 0 0 0;
+        font-size: 0.85rem;
+        color: #666;
+    }
+
+    .booking-preview {
+        background: #f8f9fa;
+        padding: 20px;
+        border-radius: 8px;
+        border-left: 4px solid #28a745;
+    }
+
+    .booking-preview h3 {
+        margin: 0 0 15px 0;
+        color: #333;
+    }
+
+    .preview-days {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(100px, 1fr));
+        gap: 10px;
+        margin-bottom: 15px;
+    }
+
+    .preview-day {
+        background: white;
+        padding: 10px;
+        border-radius: 5px;
+        text-align: center;
+        font-size: 0.85rem;
+        border: 1px solid #ddd;
+    }
+
+    .preview-day-date {
+        font-weight: 600;
+        color: #333;
+    }
+
+    .preview-day-name {
+        color: #666;
+        margin-top: 5px;
+    }
+
+    .preview-info {
+        margin: 0;
+        font-size: 0.85rem;
+        color: #666;
+    }
+
+    .btn-lg {
+        padding: 15px 30px;
+        font-size: 1rem;
+        font-weight: 600;
+    }
+</style>
+
+<script>
+    const startDateInput = document.getElementById('start_date');
+    const endDateInput = document.getElementById('end_date');
+    const previewDays = document.getElementById('preview-days');
+
+    function updatePreview() {
+        const startDate = new Date(startDateInput.value);
+        const endDate = new Date(endDateInput.value);
+        
+        if (!startDateInput.value || !endDateInput.value || startDate > endDate) {
+            previewDays.innerHTML = '<p style="color: #999; grid-column: 1/-1;">Select valid dates</p>';
+            return;
+        }
+        
+        previewDays.innerHTML = '';
+        let count = 0;
+        
+        for (let date = new Date(startDate); date <= endDate; date.setDate(date.getDate() + 1)) {
+            const dateStr = date.toISOString().split('T')[0];
+            const dayName = date.toLocaleDateString('en-US', { weekday: 'short' });
+            const dayNum = date.getDate();
+            
+            const dayEl = document.createElement('div');
+            dayEl.className = 'preview-day';
+            dayEl.innerHTML = `
+                <div class="preview-day-date">${dayNum}</div>
+                <div class="preview-day-name">${dayName}</div>
+            `;
+            previewDays.appendChild(dayEl);
+            count++;
+        }
+    }
+
+    startDateInput.addEventListener('change', updatePreview);
+    endDateInput.addEventListener('change', updatePreview);
+    
+    updatePreview();
+</script>
+{% endblock %}
